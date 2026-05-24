@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Casa Inteligente Compacta</title>
+  <style>
+    :root {
+      --bg: #050914;
+      --panel: #0b1628;
+      --room: #101f34;
+      --room2: #0b1728;
+      --cyan: #24d9ff;
+      --green: #35ff98;
+      --yellow: #ffd84d;
+      --red: #ff426d;
+      --purple: #a475ff;
+      --text: #edf8ff;
+      --muted: #8ea8c3;
+      --line: rgba(255,255,255,.13);
+      --off: #263548;
+      --shadow: rgba(0,0,0,.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 18px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(36,217,255,.20), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(164,117,255,.20), transparent 34%),
+        linear-gradient(135deg, #040711, #07111f 60%, #050914);
+    }
+
+    .app {
+      max-width: 1380px;
+      margin: auto;
+    }
+
+    .page-nav {
+      max-width: 1380px;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .nav-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(36,217,255,.42);
+      background: linear-gradient(135deg, rgba(36,217,255,.15), rgba(164,117,255,.16));
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 900;
+      box-shadow: 0 12px 28px rgba(0,0,0,.35), 0 0 16px rgba(36,217,255,.10);
+      transition: .22s ease;
+    }
+
+    .nav-button:hover {
+      transform: translateY(-2px);
+      border-color: rgba(36,217,255,.78);
+      background: linear-gradient(135deg, rgba(36,217,255,.23), rgba(164,117,255,.22));
+    }
+
+    .nav-button span {
+      color: var(--cyan);
+      font-size: 1.05rem;
+    }
+
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(11,22,40,.97), rgba(5,12,24,.97));
+      border: 1px solid rgba(36,217,255,.22);
+      box-shadow: 0 18px 38px var(--shadow);
+      border-radius: 22px;
+    }
+
+    .title {
+      padding: 18px 20px;
+    }
+
+    h1 {
+      font-size: clamp(1.4rem, 3vw, 2.5rem);
+      letter-spacing: -.04em;
+      line-height: 1.05;
+    }
+
+    .title span {
+      color: var(--cyan);
+      text-shadow: 0 0 18px rgba(36,217,255,.55);
+    }
+
+    .title p {
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+      max-width: 850px;
+      font-size: .92rem;
+    }
+
+    .power {
+      padding: 15px;
+      display: grid;
+      align-content: center;
+      gap: 10px;
+    }
+
+    .power h3 {
+      color: var(--green);
+      font-size: .86rem;
+      letter-spacing: .04em;
+    }
+
+    .power-flow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      font-weight: 900;
+    }
+
+    .chip {
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: rgba(255,255,255,.065);
+      border: 1px solid rgba(255,255,255,.12);
+      min-width: 58px;
+      text-align: center;
+    }
+
+    .arrow {
+      color: var(--green);
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 315px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .controls {
+      padding: 15px;
+      position: sticky;
+      top: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .section-head h2 {
+      font-size: 1rem;
+    }
+
+    .badge {
+      font-size: .7rem;
+      color: #04111b;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-weight: 900;
+    }
+
+    .switches {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .switch {
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 15px;
+      padding: 9px;
+      min-height: 78px;
+      transition: .25s;
+    }
+
+    .switch.active {
+      border-color: rgba(53,255,152,.50);
+      box-shadow: inset 0 0 18px rgba(53,255,152,.08);
+    }
+
+    .switch strong {
+      display: block;
+      font-size: .82rem;
+    }
+
+    .switch small {
+      display: block;
+      color: var(--muted);
+      margin: 3px 0 8px;
+      font-size: .67rem;
+      line-height: 1.18;
+    }
+
+    .toggle {
+      width: 48px;
+      height: 25px;
+      border-radius: 999px;
+      border: none;
+      background: #314154;
+      cursor: pointer;
+      position: relative;
+      transition: .25s;
+    }
+
+    .toggle::after {
+      content: "";
+      position: absolute;
+      width: 19px;
+      height: 19px;
+      top: 3px;
+      left: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: .25s;
+    }
+
+    .toggle.on {
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+    }
+
+    .toggle.on::after {
+      transform: translateX(23px);
+    }
+
+    .btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .btn {
+      border: 1px solid rgba(36,217,255,.30);
+      color: var(--text);
+      background: rgba(36,217,255,.12);
+      padding: 10px;
+      border-radius: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: rgba(36,217,255,.22);
+    }
+
+    .house-wrap {
+      padding: 15px;
+      overflow: hidden;
+    }
+
+    .house {
+      max-width: 940px;
+      margin: auto;
+      position: relative;
+    }
+
+    .roof {
+      height: 66px;
+      width: 92%;
+      margin: 0 auto -8px;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      background:
+        linear-gradient(135deg, rgba(36,217,255,.70), rgba(164,117,255,.55)),
+        repeating-linear-gradient(90deg, transparent 0 20px, rgba(255,255,255,.08) 20px 22px);
+      border-radius: 10px;
+      filter: drop-shadow(0 15px 18px rgba(0,0,0,.42));
+    }
+
+    .house-body {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px;
+      border: 2px solid rgba(36,217,255,.35);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)),
+        rgba(8,18,32,.94);
+      border-radius: 24px;
+      min-height: 405px;
+      box-shadow: inset 0 0 45px rgba(36,217,255,.06);
+    }
+
+    .room {
+      min-height: 385px;
+      border-radius: 18px;
+      padding: 12px;
+      background:
+        linear-gradient(180deg, rgba(16,31,52,.96), rgba(8,16,29,.96));
+      border: 1px solid rgba(255,255,255,.12);
+      position: relative;
+      overflow: hidden;
+      transition: .28s;
+    }
+
+    .room::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(36,217,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(36,217,255,.035) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+    }
+
+    .room.active {
+      transform: translateY(-3px);
+      border-color: rgba(53,255,152,.58);
+      box-shadow: 0 0 28px rgba(53,255,152,.14), inset 0 0 28px rgba(53,255,152,.07);
+    }
+
+    .room > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .room-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: start;
+      margin-bottom: 8px;
+    }
+
+    .room-title {
+      font-size: .92rem;
+      font-weight: 900;
+      line-height: 1.12;
+    }
+
+    .formula {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: .64rem;
+      line-height: 1.22;
+    }
+
+    .icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: rgba(36,217,255,.13);
+      border: 1px solid rgba(36,217,255,.25);
+      font-size: 1.25rem;
+      flex: 0 0 auto;
+    }
+
+    .scene {
+      height: 135px;
+      border-radius: 17px;
+      border: 1px solid rgba(255,255,255,.11);
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255,216,77,.12), transparent 35%),
+        linear-gradient(180deg, rgba(36,217,255,.08), rgba(255,255,255,.025));
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+
+    .floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 23px;
+      background: rgba(255,255,255,.055);
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .lamp {
+      position: absolute;
+      top: 17px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #253347;
+      border: 2px solid rgba(255,255,255,.18);
+      transition: .25s;
+    }
+
+    .lamp::after {
+      content: "";
+      position: absolute;
+      width: 70px;
+      height: 52px;
+      top: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at top, rgba(255,216,77,.35), transparent 68%);
+      opacity: 0;
+      transition: .25s;
+      pointer-events: none;
+    }
+
+    .lamp.on {
+      background: var(--yellow);
+      box-shadow: 0 0 28px rgba(255,216,77,.88);
+    }
+
+    .lamp.on::after {
+      opacity: 1;
+    }
+
+    .door {
+      position: absolute;
+      left: 17px;
+      bottom: 22px;
+      width: 42px;
+      height: 65px;
+      border-radius: 10px 10px 0 0;
+      border: 2px solid rgba(255,255,255,.18);
+      background: rgba(164,117,255,.20);
+      transform-origin: left bottom;
+      transition: .38s;
+    }
+
+    .door::after {
+      content: "";
+      position: absolute;
+      right: 7px;
+      top: 33px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--yellow);
+    }
+
+    .door.open {
+      transform: perspective(220px) rotateY(-42deg);
+      background: rgba(255,216,77,.24);
+    }
+
+    .window {
+      position: absolute;
+      right: 15px;
+      top: 30px;
+      width: 54px;
+      height: 42px;
+      border-radius: 9px;
+      border: 3px solid rgba(255,255,255,.20);
+      background: rgba(36,217,255,.10);
+      transition: .25s;
+    }
+
+    .window::before,
+    .window::after {
+      content: "";
+      position: absolute;
+      background: rgba(255,255,255,.17);
+    }
+
+    .window::before {
+      width: 3px;
+      height: 100%;
+      left: 50%;
+    }
+
+    .window::after {
+      height: 3px;
+      width: 100%;
+      top: 50%;
+    }
+
+    .window.open {
+      background: rgba(255,216,77,.18);
+      transform: rotate(-4deg) scale(1.03);
+    }
+
+    .alarm {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 42px;
+      height: 30px;
+      border-radius: 16px 16px 8px 8px;
+      background: #263548;
+      border: 2px solid rgba(255,255,255,.16);
+      transition: .25s;
+    }
+
+    .alarm.on {
+      background: var(--red);
+      box-shadow: 0 0 25px rgba(255,66,109,.8);
+      animation: shake .25s linear infinite alternate;
+    }
+
+    .ring {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      width: 68px;
+      height: 68px;
+      transform: translateX(-50%);
+      border: 2px solid rgba(255,66,109,.0);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .ring.on {
+      animation: ringPulse 1s ease-out infinite;
+    }
+
+    .safe-lock {
+      position: absolute;
+      right: 19px;
+      bottom: 34px;
+      width: 40px;
+      height: 34px;
+      border-radius: 9px;
+      background: #263548;
+      border: 2px solid rgba(255,255,255,.16);
+      transition: .25s;
+    }
+
+    .safe-lock::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: -22px;
+      width: 20px;
+      height: 24px;
+      border: 4px solid #263548;
+      border-bottom: none;
+      border-radius: 16px 16px 0 0;
+      transition: .25s;
+    }
+
+    .safe-lock.on {
+      background: var(--green);
+      box-shadow: 0 0 20px rgba(53,255,152,.6);
+    }
+
+    .safe-lock.on::before {
+      border-color: var(--green);
+    }
+
+    .fan {
+      position: absolute;
+      left: 50%;
+      top: 48px;
+      width: 52px;
+      height: 52px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.16);
+      transition: .2s;
+    }
+
+    .fan::before,
+    .fan::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 43px;
+      height: 8px;
+      background: rgba(36,217,255,.55);
+      border-radius: 999px;
+      transform: translate(-50%, -50%);
+    }
+
+    .fan::after {
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+
+    .fan.on {
+      animation: spin .45s linear infinite;
+      box-shadow: 0 0 20px rgba(36,217,255,.55);
+    }
+
+    .thermo {
+      position: absolute;
+      left: 18px;
+      bottom: 33px;
+      width: 18px;
+      height: 58px;
+      border-radius: 999px;
+      background: #253347;
+      border: 2px solid rgba(255,255,255,.16);
+      overflow: hidden;
+    }
+
+    .thermo::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 20%;
+      background: var(--cyan);
+      transition: .3s;
+    }
+
+    .thermo.hot::after {
+      height: 82%;
+      background: var(--red);
+      box-shadow: 0 0 18px rgba(255,66,109,.7);
+    }
+
+    .smoke {
+      position: absolute;
+      right: 19px;
+      top: 25px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.10);
+      opacity: .18;
+      transition: .25s;
+    }
+
+    .smoke.on {
+      opacity: 1;
+      animation: smokeFloat 1.2s ease-in-out infinite alternate;
+      box-shadow: -12px 18px 0 rgba(255,255,255,.10), 14px 13px 0 rgba(255,255,255,.12);
+    }
+
+    .outputs {
+      display: grid;
+      gap: 7px;
+    }
+
+    .out {
+      display: grid;
+      grid-template-columns: 25px 1fr auto;
+      gap: 7px;
+      align-items: center;
+      padding: 7px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .led {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #253347;
+      border: 2px solid rgba(255,255,255,.15);
+      transition: .25s;
+    }
+
+    .led.green.on {
+      background: var(--green);
+      box-shadow: 0 0 18px rgba(53,255,152,.75);
+    }
+
+    .led.yellow.on {
+      background: var(--yellow);
+      box-shadow: 0 0 18px rgba(255,216,77,.75);
+    }
+
+    .led.red.on {
+      background: var(--red);
+      box-shadow: 0 0 18px rgba(255,66,109,.75);
+    }
+
+    .out strong {
+      font-size: .72rem;
+    }
+
+    .out small {
+      display: block;
+      color: var(--muted);
+      font-size: .59rem;
+      line-height: 1.12;
+      margin-top: 1px;
+    }
+
+    .state {
+      padding: 4px 6px;
+      border-radius: 999px;
+      font-size: .62rem;
+      font-weight: 900;
+      color: var(--muted);
+      background: rgba(255,255,255,.06);
+    }
+
+    .state.on {
+      color: #04111b;
+      background: var(--green);
+    }
+
+    .mini-gates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+
+    .gate {
+      padding: 5px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+      font-size: .58rem;
+      font-weight: 900;
+      transition: .25s;
+    }
+
+    .gate.on {
+      color: #04111b;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      box-shadow: 0 0 12px rgba(53,255,152,.35);
+    }
+
+    .status-board {
+      max-width: 940px;
+      margin: 12px auto 0;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+    }
+
+    .status {
+      text-align: center;
+      padding: 8px 5px;
+      border-radius: 13px;
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(255,255,255,.08);
+      transition: .25s;
+    }
+
+    .status strong {
+      display: block;
+      color: var(--muted);
+      font-size: .58rem;
+      margin-bottom: 2px;
+    }
+
+    .status span {
+      font-size: .98rem;
+      font-weight: 900;
+    }
+
+    .status.on {
+      border-color: rgba(53,255,152,.5);
+      box-shadow: inset 0 0 16px rgba(53,255,152,.08);
+    }
+
+    @keyframes spin {
+      from { transform: translateX(-50%) rotate(0); }
+      to { transform: translateX(-50%) rotate(360deg); }
+    }
+
+    @keyframes shake {
+      from { transform: translateX(-50%) rotate(-3deg); }
+      to { transform: translateX(-50%) rotate(3deg); }
+    }
+
+    @keyframes ringPulse {
+      0% { transform: translateX(-50%) scale(.6); border-color: rgba(255,66,109,.75); opacity: 1; }
+      100% { transform: translateX(-50%) scale(1.45); border-color: rgba(255,66,109,0); opacity: 0; }
+    }
+
+    @keyframes smokeFloat {
+      from { transform: translateY(0); }
+      to { transform: translateY(-13px); }
+    }
+
+    @media (max-width: 1180px) and (min-width: 921px) {
+      .main {
+        grid-template-columns: 290px 1fr;
+      }
+
+      .house-body {
+        gap: 7px;
+      }
+
+      .room {
+        padding: 10px;
+      }
+
+      .scene {
+        height: 126px;
+      }
+    }
+
+    @media (max-width: 920px) and (min-width: 761px) {
+      body {
+        padding: 14px;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .main {
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .controls {
+        top: 10px;
+      }
+
+      .switches {
+        grid-template-columns: 1fr;
+      }
+
+      .house-wrap {
+        overflow-x: auto;
+        padding: 12px;
+      }
+
+      .house {
+        min-width: 650px;
+      }
+
+      .house-body {
+        grid-template-columns: repeat(3, minmax(200px, 1fr));
+        gap: 8px;
+      }
+
+      .room {
+        min-height: 360px;
+        padding: 10px;
+      }
+
+      .scene {
+        height: 124px;
+      }
+
+      .status-board {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 10px;
+      }
+
+      .page-nav {
+        justify-content: center;
+        margin-bottom: 10px;
+      }
+
+      .nav-button {
+        width: 100%;
+        min-height: 42px;
+        padding: 10px 14px;
+        text-align: center;
+      }
+
+      .topbar,
+      .main {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .title,
+      .power,
+      .controls,
+      .house-wrap {
+        border-radius: 18px;
+      }
+
+      .title {
+        padding: 15px;
+      }
+
+      .title p {
+        font-size: .86rem;
+      }
+
+      .power {
+        padding: 12px;
+      }
+
+      .controls {
+        position: static;
+        padding: 12px;
+      }
+
+      .switches {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .switch {
+        min-height: 70px;
+        padding: 8px;
+      }
+
+      .house-wrap {
+        padding: 10px;
+        overflow: visible;
+      }
+
+      .house {
+        max-width: 100%;
+      }
+
+      .roof {
+        width: 86%;
+        height: 46px;
+        margin-bottom: -6px;
+      }
+
+      .house-body {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        min-height: auto;
+        padding: 9px;
+        border-radius: 20px;
+      }
+
+      .room {
+        min-height: auto;
+        padding: 10px;
+        border-radius: 16px;
+      }
+
+      .room:hover,
+      .room.active {
+        transform: none;
+      }
+
+      .room-head {
+        align-items: center;
+        margin-bottom: 7px;
+      }
+
+      .room-title {
+        font-size: .88rem;
+      }
+
+      .formula {
+        font-size: .60rem;
+      }
+
+      .icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        font-size: 1.08rem;
+      }
+
+      .scene {
+        height: clamp(108px, 29vw, 132px);
+        margin-bottom: 8px;
+      }
+
+      .door {
+        width: 36px;
+        height: 56px;
+      }
+
+      .window {
+        width: 48px;
+        height: 36px;
+      }
+
+      .lamp {
+        width: 30px;
+        height: 30px;
+      }
+
+      .fan {
+        width: 46px;
+        height: 46px;
+      }
+
+      .mini-gates {
+        gap: 4px;
+        margin: 7px 0;
+      }
+
+      .gate {
+        font-size: .55rem;
+        padding: 4px 6px;
+      }
+
+      .outputs {
+        gap: 6px;
+      }
+
+      .out {
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+        padding: 6px;
+      }
+
+      .out strong {
+        font-size: .68rem;
+      }
+
+      .out small {
+        font-size: .55rem;
+      }
+
+      .led {
+        width: 18px;
+        height: 18px;
+      }
+
+      .state {
+        font-size: .58rem;
+        padding: 4px 5px;
+      }
+
+      .status-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 10px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      body {
+        padding: 8px;
+      }
+
+      .power-flow {
+        flex-wrap: wrap;
+      }
+
+      .switches {
+        grid-template-columns: 1fr;
+      }
+
+      .switch {
+        min-height: 62px;
+      }
+
+      .house-wrap {
+        padding: 8px;
+      }
+
+      .roof {
+        height: 38px;
+        width: 82%;
+      }
+
+      .house-body {
+        padding: 7px;
+        gap: 8px;
+      }
+
+      .room {
+        padding: 9px;
+      }
+
+      .scene {
+        height: 112px;
+      }
+
+      .outputs {
+        display: grid;
+      }
+
+      .out {
+        grid-template-columns: 20px minmax(0, 1fr) 38px;
+      }
+
+      .status-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+  
+
+    /* =========================================================
+       AJUSTE RESPONSIVO FINAL - CASA
+       Optimizado para PC, tablet, celular vertical y celular horizontal.
+    ========================================================= */
+    html {
+      width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, p, span, a, strong, small, div {
+      overflow-wrap: anywhere;
+    }
+
+    .app,
+    .page-nav,
+    .topbar,
+    .main,
+    .house,
+    .house-wrap,
+    .house-body,
+    .room {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .page-nav {
+      width: min(1380px, calc(100% - 32px));
+      margin-left: auto;
+      margin-right: auto;
+      flex-wrap: wrap;
+    }
+
+    .nav-button {
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .topbar {
+      grid-template-columns: minmax(0, 1fr) minmax(230px, 270px);
+    }
+
+    .main {
+      grid-template-columns: minmax(270px, 315px) minmax(0, 1fr);
+    }
+
+    .house-wrap {
+      overflow: hidden;
+    }
+
+    .house-body {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .room-title,
+    .formula,
+    .out strong,
+    .out small,
+    .gate,
+    .status strong {
+      overflow-wrap: anywhere;
+    }
+
+    .out {
+      min-width: 0;
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        max-width: 1080px;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .main {
+        grid-template-columns: 280px minmax(0, 1fr);
+      }
+
+      .house-body {
+        grid-template-columns: repeat(3, minmax(190px, 1fr));
+      }
+
+      .room {
+        min-height: 355px;
+      }
+    }
+
+    @media (max-width: 980px) {
+      body {
+        padding: 14px;
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        position: static;
+      }
+
+      .switches {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .switch {
+        min-height: 72px;
+      }
+
+      .house-body {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .room {
+        min-height: 340px;
+      }
+
+      .scene {
+        height: 122px;
+      }
+
+      .status-board {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) and (orientation: portrait) {
+      .house-body {
+        grid-template-columns: 1fr;
+      }
+
+      .room {
+        min-height: auto;
+      }
+
+      .scene {
+        height: clamp(116px, 24vw, 150px);
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 10px;
+      }
+
+      .page-nav {
+        width: calc(100% - 20px);
+      }
+
+      .nav-button {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .title {
+        padding: 14px;
+      }
+
+      h1 {
+        font-size: clamp(1.35rem, 8vw, 2.25rem);
+      }
+
+      .title p {
+        font-size: clamp(.78rem, 3.3vw, .9rem);
+      }
+
+      .power-flow {
+        flex-wrap: wrap;
+      }
+
+      .controls,
+      .house-wrap {
+        padding: 10px;
+      }
+
+      .switches {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .switch strong {
+        font-size: .78rem;
+      }
+
+      .switch small {
+        font-size: .62rem;
+      }
+
+      .roof {
+        height: 44px;
+        width: 86%;
+      }
+
+      .house-body {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 9px;
+        min-height: auto;
+      }
+
+      .room {
+        min-height: auto;
+        padding: 10px;
+      }
+
+      .room.active {
+        transform: none;
+      }
+
+      .room-head {
+        align-items: center;
+      }
+
+      .room-title {
+        font-size: clamp(.82rem, 3.8vw, .96rem);
+      }
+
+      .formula {
+        font-size: clamp(.56rem, 2.8vw, .68rem);
+        line-height: 1.25;
+      }
+
+      .icon {
+        width: 34px;
+        height: 34px;
+        font-size: 1.08rem;
+      }
+
+      .scene {
+        height: clamp(112px, 32vw, 145px);
+      }
+
+      .mini-gates {
+        gap: 4px;
+      }
+
+      .gate {
+        font-size: clamp(.5rem, 2.4vw, .6rem);
+        padding: 4px 6px;
+      }
+
+      .out {
+        grid-template-columns: 21px minmax(0, 1fr) minmax(34px, auto);
+        gap: 6px;
+      }
+
+      .out strong {
+        font-size: clamp(.62rem, 2.8vw, .72rem);
+      }
+
+      .out small {
+        font-size: clamp(.5rem, 2.4vw, .59rem);
+      }
+
+      .led {
+        width: 18px;
+        height: 18px;
+      }
+
+      .state {
+        font-size: .56rem;
+      }
+
+      .status-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 8px;
+      }
+
+      .page-nav {
+        width: calc(100% - 16px);
+        margin-bottom: 8px;
+      }
+
+      .nav-button {
+        min-height: 40px;
+        padding: 10px 12px;
+        font-size: .88rem;
+      }
+
+      .card {
+        border-radius: 16px;
+      }
+
+      .title,
+      .power,
+      .controls,
+      .house-wrap {
+        padding: 9px;
+      }
+
+      .power-flow {
+        gap: 5px;
+      }
+
+      .chip {
+        min-width: 48px;
+        padding: 7px 8px;
+      }
+
+      .section-head {
+        flex-wrap: wrap;
+      }
+
+      .switches {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+
+      .switch {
+        min-height: 58px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        column-gap: 8px;
+        align-items: center;
+      }
+
+      .switch strong,
+      .switch small {
+        grid-column: 1;
+      }
+
+      .switch .toggle {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+      }
+
+      .roof {
+        height: 36px;
+        width: 80%;
+      }
+
+      .house-body {
+        padding: 7px;
+        gap: 8px;
+        border-radius: 17px;
+      }
+
+      .room {
+        padding: 8px;
+        border-radius: 14px;
+      }
+
+      .room-head {
+        gap: 6px;
+      }
+
+      .icon {
+        width: 31px;
+        height: 31px;
+        border-radius: 10px;
+      }
+
+      .scene {
+        height: 108px;
+        border-radius: 14px;
+      }
+
+      .lamp {
+        width: 28px;
+        height: 28px;
+      }
+
+      .door {
+        left: 13px;
+        width: 32px;
+        height: 50px;
+      }
+
+      .window {
+        right: 12px;
+        width: 43px;
+        height: 32px;
+      }
+
+      .alarm {
+        width: 38px;
+        height: 27px;
+      }
+
+      .safe-lock {
+        right: 16px;
+        width: 35px;
+        height: 30px;
+      }
+
+      .fan {
+        width: 42px;
+        height: 42px;
+      }
+
+      .thermo {
+        left: 15px;
+        height: 50px;
+      }
+
+      .smoke {
+        right: 16px;
+      }
+
+      .out {
+        padding: 6px;
+      }
+
+      .status-board {
+        gap: 6px;
+      }
+
+      .status {
+        padding: 7px 4px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .title p,
+      .power h3,
+      .switch small,
+      .formula,
+      .out small {
+        line-height: 1.18;
+      }
+
+      .chip {
+        min-width: 44px;
+        font-size: .78rem;
+      }
+
+      .toggle {
+        width: 44px;
+        height: 24px;
+      }
+
+      .toggle::after {
+        width: 18px;
+        height: 18px;
+      }
+
+      .toggle.on::after {
+        transform: translateX(20px);
+      }
+
+      .scene {
+        height: 100px;
+      }
+
+      .mini-gates {
+        margin: 6px 0;
+      }
+
+      .gate {
+        font-size: .48rem;
+        padding: 3px 5px;
+      }
+
+      .status-board {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      body {
+        padding: 8px;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr minmax(210px, 260px);
+      }
+
+      .title {
+        padding: 10px 12px;
+      }
+
+      .title p {
+        display: none;
+      }
+
+      .main {
+        grid-template-columns: 245px minmax(0, 1fr);
+      }
+
+      .controls {
+        position: static;
+        padding: 9px;
+      }
+
+      .switches {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .switch {
+        min-height: 56px;
+      }
+
+      .house-body {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .room {
+        min-height: auto;
+      }
+
+      .scene {
+        height: 95px;
+      }
+
+      .status-board {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <nav class="page-nav" aria-label="Navegación principal">
+    <a class="nav-button" href="index.html"><span>←</span> Volver a compuertas</a>
+  </nav>
+
+  <main class="app">
+    <section class="topbar">
+      <div class="card title">
+        <h1>Casa Inteligente <span>con compuertas lógicas</span></h1>
+        <p>Simulador compacto: una sola fuente, un solo banco de 8 entradas compartidas y tres cuartos pequeños conectados al mismo sistema lógico.</p>
+      </div>
+
+      <div class="card power">
+        <h3>ALIMENTACIÓN COMÚN</h3>
+        <div class="power-flow">
+          <div class="chip">9V</div><div class="arrow">→</div><div class="chip">7805</div><div class="arrow">→</div><div class="chip">5V</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main">
+      <aside class="card controls">
+        <div class="section-head">
+          <h2>Interruptores físicos</h2>
+          <span class="badge">S1-S8</span>
+        </div>
+        <div class="switches" id="switches"></div>
+      </aside>
+
+      <section class="card house-wrap">
+        <div class="house">
+          <div class="roof"></div>
+          <div class="house-body">
+            <article class="room" id="room1">
+              <div class="room-head">
+                <div>
+                  <div class="room-title">Cuarto 1<br>Iluminación</div>
+                  <div class="formula">Luz = (¬S1 · S2) + (¬S2 · (S3 + S4))</div>
+                </div>
+                <div class="icon">💡</div>
+              </div>
+
+              <div class="scene">
+                <div class="lamp" id="lamp"></div>
+                <div class="door" id="door1"></div>
+                <div class="window" id="window1"></div>
+                <div class="floor"></div>
+              </div>
+
+              <div class="mini-gates">
+                <span class="gate" id="gOsc">NOT S1</span>
+                <span class="gate" id="gAuto">AND</span>
+                <span class="gate" id="gPaso">XOR</span>
+                <span class="gate" id="gLuz">OR</span>
+              </div>
+
+              <div class="outputs">
+                <div class="out">
+                  <div class="led yellow" id="ledLuz"></div>
+                  <div><strong>LUZ_GENERAL</strong><small>Oscuridad con presencia o puerta/ventana abierta sin presencia.</small></div>
+                  <div class="state" id="sLuz">OFF</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="room" id="room2">
+              <div class="room-head">
+                <div>
+                  <div class="room-title">Cuarto 2<br>Seguridad</div>
+                  <div class="formula">Alarma = (S3 + S4) · S5 · ¬S2<br>Emergencia y casa segura</div>
+                </div>
+                <div class="icon">🛡️</div>
+              </div>
+
+              <div class="scene">
+                <div class="alarm" id="alarmBox"></div>
+                <div class="ring" id="alarmRing"></div>
+                <div class="door" id="door2"></div>
+                <div class="window" id="window2"></div>
+                <div class="safe-lock" id="safeLock"></div>
+                <div class="floor"></div>
+              </div>
+
+              <div class="mini-gates">
+                <span class="gate" id="gIntrusion">OR</span>
+                <span class="gate" id="gAlarma">AND</span>
+                <span class="gate" id="gEmergencia">NAND</span>
+                <span class="gate" id="gCasaSegura">NOR</span>
+              </div>
+
+              <div class="outputs">
+                <div class="out"><div class="led red" id="ledAlarma"></div><div><strong>ALARMA</strong><small>Intrusión + armado + sin presencia.</small></div><div class="state" id="sAlarma">OFF</div></div>
+                <div class="out"><div class="led red" id="ledEmergencia"></div><div><strong>EMERGENCIA</strong><small>Armado sin energía OK.</small></div><div class="state" id="sEmergencia">OFF</div></div>
+                <div class="out"><div class="led green" id="ledCasaSegura"></div><div><strong>CASA_SEGURA</strong><small>Puerta y ventana cerradas.</small></div><div class="state" id="sCasaSegura">OFF</div></div>
+              </div>
+            </article>
+
+            <article class="room" id="room3">
+              <div class="room-head">
+                <div>
+                  <div class="room-title">Cuarto 3<br>Ambiente</div>
+                  <div class="formula">Ventilador = S7 + S8<br>Alerta = S8<br>Estado OK</div>
+                </div>
+                <div class="icon">🌡️</div>
+              </div>
+
+              <div class="scene">
+                <div class="thermo" id="thermo"></div>
+                <div class="fan" id="fan"></div>
+                <div class="smoke" id="smoke"></div>
+                <div class="floor"></div>
+              </div>
+
+              <div class="mini-gates">
+                <span class="gate" id="gVent">AND</span>
+                <span class="gate" id="gAlerta">OR</span>
+                <span class="gate" id="gXor">XOR</span>
+                <span class="gate" id="gXnor">NOT</span>
+                <span class="gate" id="gEstado">AND</span>
+              </div>
+
+              <div class="outputs">
+                <div class="out"><div class="led green" id="ledVent"></div><div><strong>VENTILADOR</strong><small>Calor o humo.</small></div><div class="state" id="sVent">OFF</div></div>
+                <div class="out"><div class="led red" id="ledAlerta"></div><div><strong>ALERTA</strong><small>Solo se activa con humo.</small></div><div class="state" id="sAlerta">OFF</div></div>
+                <div class="out"><div class="led green" id="ledEstado"></div><div><strong>ESTADO_OK</strong><small>Armado y energía correcta.</small></div><div class="state" id="sEstado">OFF</div></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="status-board" id="statusBoard"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const inputs = {
+      S1: false,
+      S2: false,
+      S3: false,
+      S4: false,
+      S5: false,
+      S6: false,
+      S7: false,
+      S8: false
+    };
+
+    const names = {
+      S1: ["DÍA", "Luz del día"],
+      S2: ["PRES.", "Presencia"],
+      S3: ["PUERTA", "Abierta"],
+      S4: ["VENT.", "Ventana abierta"],
+      S5: ["ARMADO", "Sistema activo"],
+      S6: ["ENERGÍA", "Energía OK"],
+      S7: ["CALOR", "Temperatura alta"],
+      S8: ["HUMO", "Humo detectado"]
+    };
+
+    function bit(v) { return v ? 1 : 0; }
+
+    function renderSwitches() {
+      const box = document.getElementById("switches");
+      box.innerHTML = "";
+      Object.keys(inputs).forEach(key => {
+        const item = document.createElement("div");
+        item.className = "switch";
+        item.id = `row${key}`;
+        item.innerHTML = `
+          <strong>${key} · ${names[key][0]}</strong>
+          <small>${names[key][1]}</small>
+          <button class="toggle" id="t${key}" onclick="toggle('${key}')"></button>
+        `;
+        box.appendChild(item);
+      });
+    }
+
+    function toggle(key) {
+      inputs[key] = !inputs[key];
+      update();
+    }
+
+    function setAll(value) {
+      Object.keys(inputs).forEach(k => inputs[k] = value);
+      update();
+    }
+
+    function randomize() {
+      Object.keys(inputs).forEach(k => inputs[k] = Math.random() > .5);
+      update();
+    }
+
+    function on(id, value) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle("on", !!value);
+      if (el.classList.contains("state")) el.textContent = value ? "ON" : "OFF";
+    }
+
+    function active(id, value) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle("active", !!value);
+    }
+
+    function update() {
+      const { S1, S2, S3, S4, S5, S6, S7, S8 } = inputs;
+
+      const OSC = !S1;
+      const AUTO = OSC && S2;
+      const PASO = !S2 && (S3 || S4);
+      const LUZ = AUTO || PASO;
+
+      const INTRUSION = S3 || S4;
+      // Alarma corregida para casa inteligente:
+      // Solo suena si hay intrusión, el sistema está armado y NO hay presencia autorizada.
+      // Antes era: ALARMA = (S3 OR S4) AND S5
+      // Ahora: ALARMA = (S3 OR S4) AND S5 AND NOT S2
+      const ALARMA = INTRUSION && S5 && !S2;
+      const EMERGENCIA = !(S5 && S6);
+      const CASA_SEGURA = !(S3 || S4);
+
+      // Ambiente corregido:
+      // Si hay calor, se enciende el ventilador sin depender de presencia.
+      // Si hay humo, se encienden ambos: ventilador y alerta/alarma ambiental.
+      const VENT = S7 || S8;
+      const ALERTA = S8;
+      const XOR = S5 !== S6;
+      const XNOR = !XOR;
+      const ESTADO = XNOR && S5;
+
+      Object.keys(inputs).forEach(k => {
+        on(`t${k}`, inputs[k]);
+        active(`row${k}`, inputs[k]);
+      });
+
+      const gates = {
+        gOsc: OSC,
+        gAuto: AUTO,
+        gPaso: PASO,
+        gLuz: LUZ,
+        gIntrusion: INTRUSION,
+        gAlarma: ALARMA,
+        gEmergencia: EMERGENCIA,
+        gCasaSegura: CASA_SEGURA,
+        gVent: VENT,
+        gAlerta: ALERTA,
+        gXor: XOR,
+        gXnor: XNOR,
+        gEstado: ESTADO
+      };
+
+      Object.entries(gates).forEach(([id, value]) => on(id, value));
+
+      const outputs = {
+        Luz: LUZ,
+        Alarma: ALARMA,
+        Emergencia: EMERGENCIA,
+        CasaSegura: CASA_SEGURA,
+        Vent: VENT,
+        Alerta: ALERTA,
+        Estado: ESTADO
+      };
+
+      Object.entries(outputs).forEach(([name, value]) => {
+        on(`led${name}`, value);
+        on(`s${name}`, value);
+      });
+
+      active("room1", LUZ);
+      active("room2", ALARMA || EMERGENCIA || CASA_SEGURA);
+      active("room3", VENT || ALERTA || ESTADO);
+
+      on("lamp", LUZ);
+      active("door1", S3);
+      active("door2", S3);
+      active("window1", S4);
+      active("window2", S4);
+      on("alarmBox", ALARMA || EMERGENCIA);
+      on("alarmRing", ALARMA || EMERGENCIA);
+      on("safeLock", CASA_SEGURA);
+      on("fan", VENT);
+      active("thermo", S7);
+      on("smoke", S8);
+
+      const board = document.getElementById("statusBoard");
+      const labels = {
+        Luz: "LUZ",
+        Alarma: "ALARMA",
+        Emergencia: "EMERG.",
+        CasaSegura: "SEGURA",
+        Vent: "VENT.",
+        Alerta: "ALERTA",
+        Estado: "OK"
+      };
+      board.innerHTML = "";
+      Object.entries(outputs).forEach(([key, value]) => {
+        const item = document.createElement("div");
+        item.className = `status ${value ? "on" : ""}`;
+        item.innerHTML = `<strong>${labels[key]}</strong><span>${bit(value)}</span>`;
+        board.appendChild(item);
+      });
+    }
+
+    renderSwitches();
+    update();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7 Compuertas Lógicas - Simulador Interactivo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    h1, h2, h3, p, span, a, strong, small, div {
+      overflow-wrap: anywhere;
+    }
+
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(0, 234, 255, 0.16), transparent 28%),
+        radial-gradient(circle at top right, rgba(123, 97, 255, 0.16), transparent 30%),
+        linear-gradient(135deg, #02040a 0%, #071126 52%, #02040a 100%);
+      color: white;
+      overflow-x: hidden;
+    }
+
+    .hero {
+      padding: 54px 8% 30px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #00eaff, transparent);
+      opacity: 0.75;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 18px;
+      border: 1px solid rgba(0, 234, 255, 0.55);
+      border-radius: 999px;
+      color: #00eaff;
+      background: rgba(0, 234, 255, 0.08);
+      margin-bottom: 18px;
+      letter-spacing: 1px;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 7vw, 4.7rem);
+      line-height: 1.05;
+      margin-bottom: 18px;
+      background: linear-gradient(90deg, #ffffff, #00eaff, #9c8cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 900px;
+      margin: auto;
+      color: #b9c7e6;
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .container {
+      width: min(1280px, 94%);
+      margin: 20px auto 45px;
+    }
+
+    .intro-panel {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 22px;
+      margin-bottom: 22px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 25px 75px rgba(0, 0, 0, 0.42);
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .intro-panel h2 {
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+      color: #f4f8ff;
+    }
+
+    .intro-panel p {
+      color: #aebce0;
+      line-height: 1.6;
+    }
+
+    .legend {
+      display: grid;
+      gap: 10px;
+      background: rgba(2, 7, 18, 0.55);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #dbe7ff;
+      font-size: 0.95rem;
+    }
+
+    .mini-led {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #3b4357;
+      box-shadow: inset 0 0 7px rgba(0,0,0,0.7);
+    }
+
+    .mini-led.on {
+      background: #00ff88;
+      box-shadow: 0 0 16px #00ff88;
+    }
+
+    .gates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+      gap: 22px;
+    }
+
+    .gate-card {
+      position: relative;
+      padding: 22px;
+      border-radius: 28px;
+      background: rgba(8, 15, 30, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.38);
+      transition: 0.35s ease;
+    }
+
+    .gate-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background: linear-gradient(135deg, transparent, rgba(0,234,255,0.18), transparent);
+      opacity: 0;
+      transition: 0.35s ease;
+    }
+
+    .gate-card:hover {
+      transform: translateY(-7px);
+      border-color: rgba(0, 234, 255, 0.55);
+      box-shadow: 0 25px 70px rgba(0,0,0,0.48), 0 0 25px rgba(0,234,255,0.12);
+    }
+
+    .gate-card:hover::before {
+      opacity: 1;
+    }
+
+    .gate-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .gate-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .gate-title {
+      min-width: 0;
+      flex: 1 1 150px;
+    }
+
+    .gate-title h2 {
+      font-size: 1.75rem;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .gate-title span {
+      color: #9fb0d1;
+      font-size: 0.92rem;
+    }
+
+    .gate-symbol {
+      white-space: normal;
+      color: #00eaff;
+      border: 1px solid rgba(0,234,255,0.45);
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: rgba(0,234,255,0.08);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .gate-drawing {
+      height: 86px;
+      margin: 15px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wire {
+      position: absolute;
+      height: 3px;
+      background: rgba(219, 234, 254, 0.7);
+      border-radius: 20px;
+    }
+
+    .wire.in1 {
+      width: 65px;
+      left: 28px;
+      top: 31px;
+    }
+
+    .wire.in2 {
+      width: 65px;
+      left: 28px;
+      bottom: 31px;
+    }
+
+    .wire.out {
+      width: 70px;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .logic-shape {
+      width: 128px;
+      height: 58px;
+      border: 3px solid #dbeafe;
+      position: relative;
+      filter: drop-shadow(0 0 10px rgba(0,234,255,0.25));
+      background: rgba(219,234,254,0.03);
+    }
+
+    .and-shape {
+      border-left: 3px solid #dbeafe;
+      border-radius: 0 35px 35px 0;
+    }
+
+    .or-shape {
+      border-left: none;
+      border-radius: 8px 42px 42px 8px;
+      transform: skewX(-10deg);
+    }
+
+    .not-shape {
+      width: 0;
+      height: 0;
+      border-top: 32px solid transparent;
+      border-bottom: 32px solid transparent;
+      border-left: 90px solid #dbeafe;
+      border-right: none;
+      background: transparent;
+      filter: drop-shadow(0 0 10px rgba(0,234,255,0.25));
+    }
+
+    .not-shape::after,
+    .bubble::after {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 3px solid #dbeafe;
+      background: #071024;
+      right: -22px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .bubble {
+      position: relative;
+    }
+
+    .bubble::after {
+      right: -18px;
+    }
+
+    .gate-desc {
+      color: #aebce0;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      min-height: 44px;
+      margin-bottom: 14px;
+    }
+
+    .formula {
+      color: #ffffff;
+      font-weight: 800;
+      background: rgba(255,255,255,0.07);
+      padding: 10px 13px;
+      border-radius: 14px;
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      margin-bottom: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .local-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .input-control {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      text-align: center;
+    }
+
+    .input-control h3 {
+      color: #e9f3ff;
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+    }
+
+    .switch {
+      width: 76px;
+      height: 39px;
+      background: #1b2740;
+      border-radius: 999px;
+      margin: auto;
+      position: relative;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.15);
+      transition: 0.3s;
+    }
+
+    .switch::before {
+      content: "0";
+      position: absolute;
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      top: 3px;
+      left: 4px;
+      background: #6b7280;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      transition: 0.3s;
+    }
+
+    .switch.active {
+      background: rgba(0, 234, 255, 0.24);
+      box-shadow: 0 0 20px rgba(0, 234, 255, 0.45);
+    }
+
+    .switch.active::before {
+      content: "1";
+      left: 39px;
+      background: #00eaff;
+      color: #00111a;
+      box-shadow: 0 0 16px #00eaff;
+    }
+
+    .result-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 17px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 15px;
+    }
+
+    .result-pill strong {
+      font-size: 1.45rem;
+      color: #ffffff;
+    }
+
+    .led {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #3b4357;
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.7);
+      transition: 0.25s;
+    }
+
+    .led.on {
+      background: #00ff88;
+      box-shadow: 0 0 20px #00ff88, 0 0 42px rgba(0,255,136,0.45);
+    }
+
+    .truth-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(2, 7, 18, 0.48);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .truth-box h3 {
+      font-size: 1rem;
+      color: #eaf4ff;
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 9px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    th {
+      background: rgba(0,234,255,0.15);
+      color: #00eaff;
+    }
+
+    tr.current-row {
+      background: rgba(0,255,136,0.13);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .note {
+      margin-top: 10px;
+      color: #8fa0c1;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+
+
+    .page-nav {
+      width: min(1280px, 94%);
+      margin: 0 auto 18px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 46px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 234, 255, 0.55);
+      background: linear-gradient(135deg, rgba(0,234,255,0.18), rgba(156,140,255,0.18));
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: .2px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.32), 0 0 18px rgba(0,234,255,.10);
+      transition: .25s ease;
+      white-space: nowrap;
+    }
+
+    .nav-button:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 234, 255, 0.9);
+      box-shadow: 0 16px 38px rgba(0,0,0,.40), 0 0 24px rgba(0,234,255,.22);
+    }
+
+    .nav-button span {
+      color: #00eaff;
+      font-size: 1.05rem;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 25px;
+      color: #7f8cab;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 850px) {
+      .intro-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        width: 94%;
+      }
+
+      .gate-card {
+        padding: 17px;
+      }
+
+      .gates-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .local-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .wire.in1,
+      .wire.in2 {
+        left: 12px;
+        width: 48px;
+      }
+
+      .wire.out {
+        right: 12px;
+        width: 48px;
+      }
+    }
+
+
+    @media (max-width: 1024px) {
+      .hero {
+        padding: 42px 5% 24px;
+      }
+
+      .container,
+      .page-nav {
+        width: min(1100px, 94%);
+      }
+
+      .gates-grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        background-attachment: scroll;
+      }
+
+      .hero {
+        padding: 34px 18px 20px;
+      }
+
+      .hero p,
+      .intro-panel p {
+        font-size: .95rem;
+      }
+
+      .page-nav {
+        justify-content: center;
+        margin-bottom: 14px;
+      }
+
+      .nav-button {
+        width: 100%;
+        white-space: normal;
+        text-align: center;
+        padding: 12px 14px;
+      }
+
+      .intro-panel {
+        padding: 18px;
+        border-radius: 22px;
+      }
+
+      .gate-header {
+        align-items: flex-start;
+      }
+
+      .gate-title {
+      min-width: 0;
+      flex: 1 1 150px;
+    }
+
+    .gate-title h2 {
+        font-size: 1.45rem;
+      }
+
+      table {
+        font-size: .82rem;
+      }
+    }
+
+
+
+    @media (max-width: 520px) {
+      .hero {
+        padding: 28px 14px 18px;
+      }
+
+      .badge {
+        font-size: .72rem;
+        line-height: 1.25;
+        padding: 7px 12px;
+        max-width: 100%;
+      }
+
+      h1 {
+        font-size: clamp(1.85rem, 10vw, 2.65rem);
+        line-height: 1.08;
+        letter-spacing: -0.04em;
+      }
+
+      .hero p,
+      .intro-panel p,
+      .gate-desc {
+        font-size: .9rem;
+        line-height: 1.55;
+      }
+
+      .container,
+      .page-nav {
+        width: 94%;
+      }
+
+      .gate-card {
+        padding: 16px;
+        border-radius: 22px;
+      }
+
+      .gate-header {
+        gap: 8px;
+      }
+
+      .gate-title h2 {
+        font-size: clamp(1.25rem, 7vw, 1.55rem);
+        line-height: 1.08;
+        letter-spacing: .03em;
+      }
+
+      .gate-title span {
+        font-size: .82rem;
+        line-height: 1.25;
+      }
+
+      .gate-symbol,
+      .formula {
+        font-size: .82rem;
+        line-height: 1.25;
+      }
+
+      .local-controls {
+        gap: 9px;
+      }
+
+      .input-control {
+        padding: 11px;
+      }
+
+      .input-control h3 {
+        font-size: .88rem;
+      }
+
+      .result-pill {
+        padding: 11px 12px;
+      }
+
+      .result-pill strong {
+        font-size: 1.25rem;
+      }
+
+      th, td {
+        padding: 7px 5px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .gate-card {
+        padding: 13px;
+      }
+
+      .intro-panel {
+        padding: 15px;
+      }
+
+      .gate-symbol,
+      .formula,
+      table,
+      .note {
+        font-size: .76rem;
+      }
+
+      .gate-desc {
+        font-size: .84rem;
+      }
+
+      .switch {
+        width: 68px;
+        height: 35px;
+      }
+
+      .switch::before {
+        width: 27px;
+        height: 27px;
+      }
+
+      .switch.active::before {
+        left: 36px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .gate-symbol {
+        font-size: .78rem;
+        padding: 6px 9px;
+      }
+
+      .gate-drawing {
+        transform: scale(.92);
+        transform-origin: center;
+      }
+    }
+
+  
+
+    /* =========================================================
+       AJUSTE RESPONSIVO FINAL - COMPUERTAS
+       Mantiene el diseño original, pero evita cortes en pantallas pequeñas.
+    ========================================================= */
+    html {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    img, svg, canvas, table {
+      max-width: 100%;
+    }
+
+    .hero,
+    .container,
+    .page-nav,
+    .footer {
+      max-width: 100%;
+    }
+
+    .container {
+      width: min(1280px, calc(100% - 32px));
+    }
+
+    .page-nav {
+      width: min(1280px, calc(100% - 32px));
+      flex-wrap: wrap;
+    }
+
+    .nav-button {
+      max-width: 100%;
+      white-space: normal;
+      text-wrap: balance;
+      line-height: 1.2;
+    }
+
+    .hero p,
+    .intro-panel p,
+    .gate-desc,
+    .note,
+    .gate-title span {
+      overflow-wrap: normal;
+      word-break: normal;
+      hyphens: auto;
+    }
+
+    .gate-card,
+    .intro-panel,
+    .truth-box,
+    .input-control,
+    .result-pill {
+      min-width: 0;
+    }
+
+    .gates-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+    }
+
+    .gate-header {
+      min-width: 0;
+    }
+
+    .gate-title {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .gate-symbol,
+    .formula {
+      max-width: 100%;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    .gate-drawing {
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .logic-shape {
+      flex: 0 0 auto;
+    }
+
+    .truth-box {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      min-width: 220px;
+      table-layout: fixed;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        padding: 40px clamp(16px, 5vw, 40px) 24px;
+      }
+
+      .intro-panel {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .container,
+      .page-nav {
+        width: calc(100% - 24px);
+      }
+
+      .hero {
+        padding: 32px 14px 18px;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 11vw, 3.25rem);
+      }
+
+      .hero p {
+        font-size: clamp(.88rem, 3.5vw, 1rem);
+        line-height: 1.55;
+      }
+
+      .intro-panel {
+        padding: 16px;
+        border-radius: 22px;
+      }
+
+      .gates-grid {
+        gap: 16px;
+      }
+
+      .gate-card {
+        padding: clamp(14px, 4vw, 18px);
+        border-radius: 22px;
+      }
+
+      .gate-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+      }
+
+      .gate-title h2 {
+        font-size: clamp(1.35rem, 6vw, 1.65rem);
+      }
+
+      .gate-symbol {
+        font-size: clamp(.72rem, 3.2vw, .86rem);
+        padding: 6px 9px;
+        align-self: start;
+      }
+
+      .gate-desc {
+        min-height: auto;
+        font-size: clamp(.84rem, 3.4vw, .93rem);
+      }
+
+      .formula {
+        font-size: clamp(.78rem, 3.2vw, .88rem);
+        padding: 9px 10px;
+      }
+
+      .local-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .input-control {
+        padding: 11px 8px;
+      }
+
+      .switch {
+        width: 70px;
+        height: 36px;
+      }
+
+      .switch::before {
+        width: 28px;
+        height: 28px;
+      }
+
+      .switch.active::before {
+        left: 37px;
+      }
+
+      .truth-box {
+        padding: 12px;
+      }
+
+      th, td {
+        padding: 7px 4px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .container,
+      .page-nav {
+        width: calc(100% - 16px);
+      }
+
+      .badge {
+        max-width: 100%;
+        white-space: normal;
+        line-height: 1.25;
+      }
+
+      .nav-button {
+        width: 100%;
+        padding: 11px 12px;
+        font-size: .9rem;
+      }
+
+      .intro-panel h2 {
+        font-size: 1.18rem;
+      }
+
+      .legend {
+        padding: 12px;
+      }
+
+      .legend-item {
+        font-size: .84rem;
+      }
+
+      .gate-header {
+        grid-template-columns: 1fr;
+      }
+
+      .gate-symbol {
+        justify-self: start;
+      }
+
+      .gate-drawing {
+        height: 74px;
+        margin: 12px 0 14px;
+      }
+
+      .wire.in1,
+      .wire.in2 {
+        left: 8px;
+        width: 42px;
+      }
+
+      .wire.out {
+        right: 8px;
+        width: 42px;
+      }
+
+      .logic-shape {
+        width: 110px;
+        height: 52px;
+      }
+
+      .not-shape {
+        border-top-width: 28px;
+        border-bottom-width: 28px;
+        border-left-width: 78px;
+      }
+
+      .local-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .result-pill {
+        padding: 10px 11px;
+      }
+
+      .result-pill strong {
+        font-size: 1.2rem;
+      }
+
+      .footer {
+        padding: 18px 10px 24px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .container,
+      .page-nav {
+        width: calc(100% - 12px);
+      }
+
+      .gate-card,
+      .intro-panel {
+        padding: 12px;
+        border-radius: 18px;
+      }
+
+      .logic-shape {
+        width: 96px;
+      }
+
+      .wire.in1,
+      .wire.in2,
+      .wire.out {
+        width: 34px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <span class="badge">Simulador de Álgebra Booleana</span>
+    <h1>7 Compuertas Lógicas</h1>
+    <p>
+      Cada compuerta tiene sus propias entradas, su salida independiente y su propia tabla de verdad.
+      Cambia A y B dentro de cada tarjeta para ver cómo responde cada circuito lógico.
+    </p>
+  </section>
+
+  <nav class="page-nav" aria-label="Navegación principal">
+    <a class="nav-button" href="Casa.html">Compuertas lógicas aplicadas <span>→</span></a>
+  </nav>
+
+  <main class="container">
+    <section class="intro-panel">
+      <div>
+        <h2>Laboratorio digital interactivo</h2>
+        <p>
+          Este simulador muestra el comportamiento de AND, OR, NOT, NAND, NOR, XOR y XNOR.
+          Las entradas trabajan con valores binarios: 0 significa apagado o falso, y 1 significa encendido o verdadero.
+        </p>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="mini-led"></span> Salida 0: circuito apagado</div>
+        <div class="legend-item"><span class="mini-led on"></span> Salida 1: circuito encendido</div>
+      </div>
+    </section>
+
+    <section class="gates-grid" id="gatesGrid"></section>
+  </main>
+
+  <footer class="footer">
+    Página web educativa | HTML + CSS + JavaScript
+  </footer>
+
+  <script>
+    const gates = [
+      {
+        name: 'AND',
+        subtitle: 'Conjunción lógica',
+        symbol: 'A · B',
+        desc: 'La salida es 1 solamente cuando A y B valen 1.',
+        formula: 'Y = A · B',
+        shape: 'and-shape',
+        hasB: true,
+        result: (a, b) => a && b
+      },
+      {
+        name: 'OR',
+        subtitle: 'Disyunción lógica',
+        symbol: 'A + B',
+        desc: 'La salida es 1 cuando al menos una entrada vale 1.',
+        formula: 'Y = A + B',
+        shape: 'or-shape',
+        hasB: true,
+        result: (a, b) => a || b
+      },
+      {
+        name: 'NOT',
+        subtitle: 'Negación lógica',
+        symbol: '¬A',
+        desc: 'Invierte la entrada A: si A es 1, la salida es 0; si A es 0, la salida es 1.',
+        formula: 'Y = ¬A',
+        shape: 'not-shape',
+        hasB: false,
+        result: (a) => !a
+      },
+      {
+        name: 'NAND',
+        subtitle: 'AND negada',
+        symbol: '¬(A · B)',
+        desc: 'Es la negación de AND. Solo da 0 cuando A y B son 1.',
+        formula: 'Y = ¬(A · B)',
+        shape: 'and-shape bubble',
+        hasB: true,
+        result: (a, b) => !(a && b)
+      },
+      {
+        name: 'NOR',
+        subtitle: 'OR negada',
+        symbol: '¬(A + B)',
+        desc: 'Es la negación de OR. Solo da 1 cuando A y B son 0.',
+        formula: 'Y = ¬(A + B)',
+        shape: 'or-shape bubble',
+        hasB: true,
+        result: (a, b) => !(a || b)
+      },
+      {
+        name: 'XOR',
+        subtitle: 'OR exclusiva',
+        symbol: 'A ⊕ B',
+        desc: 'La salida es 1 cuando A y B son diferentes.',
+        formula: 'Y = A ⊕ B',
+        shape: 'or-shape',
+        hasB: true,
+        result: (a, b) => a !== b
+      },
+      {
+        name: 'XNOR',
+        subtitle: 'Equivalencia lógica',
+        symbol: '¬(A ⊕ B)',
+        desc: 'La salida es 1 cuando A y B son iguales.',
+        formula: 'Y = ¬(A ⊕ B)',
+        shape: 'or-shape bubble',
+        hasB: true,
+        result: (a, b) => a === b
+      }
+    ];
+
+    const states = gates.map(() => ({ A: 0, B: 0 }));
+
+    function buildCards() {
+      const grid = document.getElementById('gatesGrid');
+      grid.innerHTML = '';
+
+      gates.forEach((gate, index) => {
+        const card = document.createElement('article');
+        card.className = 'gate-card';
+
+        card.innerHTML = `
+          <div class="gate-content">
+            <div class="gate-header">
+              <div class="gate-title">
+                <h2>${gate.name}</h2>
+                <span>${gate.subtitle}</span>
+              </div>
+              <div class="gate-symbol">${gate.symbol}</div>
+            </div>
+
+            <div class="gate-drawing">
+              <span class="wire in1"></span>
+              ${gate.hasB ? '<span class="wire in2"></span>' : ''}
+              <div class="logic-shape ${gate.shape}"></div>
+              <span class="wire out"></span>
+            </div>
+
+            <p class="gate-desc">${gate.desc}</p>
+            <div class="formula">${gate.formula}</div>
+
+            <div class="local-controls">
+              <div class="input-control">
+                <h3>Entrada A</h3>
+                <div class="switch" id="switch-${index}-A" onclick="toggleGateInput(${index}, 'A')"></div>
+              </div>
+
+              ${gate.hasB ? `
+              <div class="input-control">
+                <h3>Entrada B</h3>
+                <div class="switch" id="switch-${index}-B" onclick="toggleGateInput(${index}, 'B')"></div>
+              </div>` : `
+              <div class="input-control">
+                <h3>Entrada B</h3>
+                <p class="note">La compuerta NOT usa solamente una entrada.</p>
+              </div>`}
+            </div>
+
+            <div class="result-pill">
+              <span>Salida Y</span>
+              <strong id="result-${index}">0</strong>
+              <span class="led" id="led-${index}"></span>
+            </div>
+
+            <div class="truth-box">
+              <h3>Tabla de verdad de ${gate.name}</h3>
+              <table>
+                <thead>
+                  <tr>
+                    ${gate.hasB ? '<th>A</th><th>B</th><th>Y</th>' : '<th>A</th><th>Y</th>'}
+                  </tr>
+                </thead>
+                <tbody id="table-${index}"></tbody>
+              </table>
+              <p class="note">La fila resaltada muestra la combinación actual de esta compuerta.</p>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+        buildTruthTable(index);
+      });
+    }
+
+    function buildTruthTable(index) {
+      const gate = gates[index];
+      const tbody = document.getElementById(`table-${index}`);
+      tbody.innerHTML = '';
+
+      const combinations = gate.hasB
+        ? [[0, 0], [0, 1], [1, 0], [1, 1]]
+        : [[0, 0], [1, 0]];
+
+      combinations.forEach(([a, b]) => {
+        const output = gate.result(Boolean(a), Boolean(b)) ? 1 : 0;
+        const row = document.createElement('tr');
+        row.id = `row-${index}-${a}-${b}`;
+        row.innerHTML = gate.hasB
+          ? `<td>${a}</td><td>${b}</td><td>${output}</td>`
+          : `<td>${a}</td><td>${output}</td>`;
+        tbody.appendChild(row);
+      });
+    }
+
+    function toggleGateInput(index, input) {
+      states[index][input] = states[index][input] ? 0 : 1;
+      updateGate(index);
+    }
+
+    function updateGate(index) {
+      const gate = gates[index];
+      const current = states[index];
+      const a = Boolean(current.A);
+      const b = Boolean(current.B);
+      const output = gate.result(a, b) ? 1 : 0;
+
+      document.getElementById(`switch-${index}-A`).classList.toggle('active', current.A === 1);
+
+      if (gate.hasB) {
+        document.getElementById(`switch-${index}-B`).classList.toggle('active', current.B === 1);
+      }
+
+      document.getElementById(`result-${index}`).textContent = output;
+      document.getElementById(`led-${index}`).classList.toggle('on', output === 1);
+
+      document.querySelectorAll(`#table-${index} tr`).forEach(row => {
+        row.classList.remove('current-row');
+      });
+
+      const activeRow = gate.hasB
+        ? document.getElementById(`row-${index}-${current.A}-${current.B}`)
+        : document.getElementById(`row-${index}-${current.A}-0`);
+
+      if (activeRow) activeRow.classList.add('current-row');
+    }
+
+    function updateAll() {
+      gates.forEach((_, index) => updateGate(index));
+    }
+
+    buildCards();
+    updateAll();
+  </script>
+</body>
+</html>
